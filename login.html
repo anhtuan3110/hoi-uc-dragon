@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - Hồi Ức Dragon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-80 p-4 fixed w-full top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-yellow-400">Hồi Ức Dragon</h1>
+            <ul class="flex space-x-6">
+                <li><a href="index.html" class="hover:text-yellow-400 transition duration-300">Trang chủ</a></li>
+                <li><a href="login.html" class="hover:text-yellow-400 transition duration-300">Đăng nhập</a></li>
+                <li><a href="register.html" class="hover:text-yellow-400 transition duration-300">Đăng ký</a></li>
+                <li><a href="nap_tien.html" class="hover:text-yellow-400 transition duration-300">Nạp Kim Cương</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section class="min-h-screen flex items-center justify-center bg-gray-800">
+        <div class="container mx-auto text-center max-w-md">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-400">Đăng Nhập</h2>
+            <div class="space-y-4">
+                <input id="username" type="text" placeholder="Tên đăng nhập" class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white">
+                <input id="password" type="password" placeholder="Mật khẩu" class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white">
+                <button onclick="login()" class="bg-yellow-400 text-black py-3 px-6 rounded-lg font-bold hover:bg-yellow-500 transition duration-300">Đăng Nhập</button>
+            </div>
+            <p class="mt-4">Bạn chưa có tài khoản? <a href="register.html" class="text-yellow-400 hover:underline">Đăng ký ngay</a></p>
+        </div>
+    </section>
+
+    <script>
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('Vui lòng nhập tên đăng nhập và mật khẩu!');
+                return;
+            }
+
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || [];
+            const account = accounts.find(acc => acc.username === username && acc.password === password);
+
+            if (account) {
+                alert('Đăng nhập thành công!');
+                localStorage.setItem('currentUser', JSON.stringify(account));
+                window.location.href = 'index.html';
+            } else {
+                alert('Tên đăng nhập hoặc mật khẩu không đúng!');
+            }
+        }
+    </script>
+</body>
+</html>

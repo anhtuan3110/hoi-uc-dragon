@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồi Ức Dragon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        #hero {
+            background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAAAAAAAD/2wBDAAoHBwkHBgoJCAkKLQpKD...'); /* Thay bằng URL hình ảnh logo rồng nếu có */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-80 p-4 fixed w-full top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-yellow-400">Hồi Ức Dragon</h1>
+            <ul class="flex space-x-6">
+                <li><a href="#home" class="hover:text-yellow-400 transition duration-300">Trang chủ</a></li>
+                <li><a href="login.html" class="hover:text-yellow-400 transition duration-300">Đăng nhập</a></li>
+                <li><a href="register.html" class="hover:text-yellow-400 transition duration-300">Đăng ký</a></li>
+                <li><a href="nap_tien.html" class="hover:text-yellow-400 transition duration-300">Nạp Kim Cương</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center text-center" style="background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAAAAAAAD/2wBDAAoHBwkHBgoJCAkKLQpKD...');">
+        <div class="container mx-auto px-4">
+            <h2 class="text-5xl font-bold mb-4 text-yellow-400 drop-shadow-lg">Chào mừng đến với thế giới Hồi Ức Dragon!</h2>
+            <p class="text-xl mb-6 max-w-2xl mx-auto">Game nhập vai chiến đấu rồng 2D đậm chất hoàng chinh cổ trang. Đăng ký tài khoản để bắt đầu hành trình chinh phục long thần!</p>
+            <a href="#user-info" class="bg-yellow-400 text-black py-3 px-6 rounded-lg font-bold hover:bg-yellow-500 transition duration-300">Xem Thông Tin</a>
+        </div>
+    </section>
+
+    <!-- User Info Section -->
+    <section id="user-info" class="py-20 bg-gray-800 hidden">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-400">Thông Tin Tài Khoản</h2>
+            <p id="user-diamonds" class="text-xl mb-4">Số kim cương: 0</p>
+            <h3 class="text-2xl font-bold mb-4">Lịch sử giao dịch</h3>
+            <ul id="transaction-history" class="text-left max-w-md mx-auto"></ul>
+            <a href="nap_tien.html" class="mt-6 inline-block bg-yellow-400 text-black py-3 px-6 rounded-lg font-bold hover:bg-yellow-500 transition duration-300">Nạp Thêm Kim Cương</a>
+            <a href="login.html" onclick="logout()" class="mt-4 inline-block bg-red-500 text-white py-3 px-6 rounded-lg font-bold hover:bg-red-600 transition duration-300">Đăng xuất</a>
+        </div>
+    </section>
+
+    <!-- Forum Section -->
+    <section id="forum" class="py-20 bg-gray-800">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-400 text-center">📢 Diễn Đàn Hồi Ức Dragon</h2>
+            <div class="max-w-2xl mx-auto">
+                <!-- Post Form -->
+                <div class="mb-6">
+                    <textarea id="post-content" placeholder="Viết bài mới..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white mb-2" rows="3"></textarea>
+                    <button onclick="postMessage()" class="bg-yellow-400 text-black py-2 px-4 rounded-lg font-bold hover:bg-yellow-500 transition duration-300">Đăng Bài</button>
+                </div>
+                <!-- Posts List -->
+                <div id="forum-posts" class="space-y-4"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black p-4 text-center">
+        <p class="text-gray-400">&copy; 2025 Hồi Ức Dragon. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Load user info after login
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (currentUser) {
+            document.getElementById('user-info').classList.remove('hidden');
+            document.getElementById('user-diamonds').textContent = `Số kim cương: ${currentUser.diamonds}`;
+            loadTransactionHistory();
+            loadForumPosts();
+        }
+
+        async function loadTransactionHistory() {
+            const response = await fetch('http://localhost:3000/api/transactions');
+            const result = await response.json();
+            const transactions = result.history.split('\n').filter(line => line.trim()).map(line => {
+                const [username, amount, , diamonds] = line.match(/Tài khoản: (\w+), Số tiền: (\d+) VNĐ, Thời gian: (.+), Kim cương: (\d+)/).slice(1);
+                return { username, amount: parseInt(amount), diamonds: parseInt(diamonds) };
+            });
+            const historyList = document.getElementById('transaction-history');
+            historyList.innerHTML = '';
+            transactions
+                .filter(t => t.username === currentUser.username)
+                .forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = `${new Date().toLocaleString()} - Nạp ${t.amount} VNĐ (${t.diamonds} Kim Cương)`;
+                    historyList.appendChild(li);
+                });
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // Forum functionality
+        function postMessage() {
+            if (!currentUser) {
+                alert('Vui lòng đăng nhập để đăng bài!');
+                return;
+            }
+            const content = document.getElementById('post-content').value.trim();
+            if (!content) {
+                alert('Vui lòng nhập nội dung bài viết!');
+                return;
+            }
+
+            const post = {
+                id: Date.now(),
+                username: currentUser.username,
+                content: content,
+                timestamp: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+                comments: []
+            };
+
+            let forumPosts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+            forumPosts.push(post);
+            localStorage.setItem('forumPosts', JSON.stringify(forumPosts));
+
+            document.getElementById('post-content').value = '';
+            loadForumPosts();
+        }
+
+        function addComment(postId) {
+            if (!currentUser) {
+                alert('Vui lòng đăng nhập để bình luận!');
+                return;
+            }
+            const commentInput = document.getElementById(`comment-input-${postId}`);
+            const content = commentInput.value.trim();
+            if (!content) {
+                alert('Vui lòng nhập nội dung bình luận!');
+                return;
+            }
+
+            let forumPosts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+            const post = forumPosts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({
+                    id: Date.now(),
+                    username: currentUser.username,
+                    content: content,
+                    timestamp: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+                });
+                localStorage.setItem('forumPosts', JSON.stringify(forumPosts));
+                commentInput.value = '';
+                loadForumPosts();
+            }
+        }
+
+        function loadForumPosts() {
+            const forumPosts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+            const forumDiv = document.getElementById('forum-posts');
+            forumDiv.innerHTML = '';
+            forumPosts.forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'bg-gray-700 p-4 rounded-lg';
+                postDiv.innerHTML = `
+                    <p><strong>${post.username}</strong> - ${post.timestamp}</p>
+                    <p>${post.content}</p>
+                    <div class="mt-2 space-y-2">
+                        ${post.comments.map(comment => `
+                            <p class="text-sm italic"><strong>${comment.username}</strong> - ${comment.timestamp}: ${comment.content}</p>
+                        `).join('')}
+                    </div>
+                    <textarea id="comment-input-${post.id}" placeholder="Viết bình luận..." class="w-full p-2 bg-gray-600 border border-gray-500 rounded mt-2 text-white"></textarea>
+                    <button onclick="addComment(${post.id})" class="bg-yellow-400 text-black py-1 px-3 rounded-lg font-bold hover:bg-yellow-500 transition duration-300 mt-1">Bình luận</button>
+                `;
+                forumDiv.appendChild(postDiv);
+            });
+        }
+    </script>
+</body>
+</html>

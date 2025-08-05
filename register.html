@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản - Hồi Ức Dragon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-80 p-4 fixed w-full top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-yellow-400">Hồi Ức Dragon</h1>
+            <ul class="flex space-x-6">
+                <li><a href="index.html" class="hover:text-yellow-400 transition duration-300">Trang chủ</a></li>
+                <li><a href="login.html" class="hover:text-yellow-400 transition duration-300">Đăng nhập</a></li>
+                <li><a href="register.html" class="hover:text-yellow-400 transition duration-300">Đăng ký</a></li>
+                <li><a href="nap_tien.html" class="hover:text-yellow-400 transition duration-300">Nạp Kim Cương</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Register Section -->
+    <section class="min-h-screen flex items-center justify-center bg-gray-800">
+        <div class="container mx-auto text-center max-w-md">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-400">Đăng Ký Tài Khoản</h2>
+            <div class="space-y-4">
+                <input id="username" type="text" placeholder="Tên đăng nhập" class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white">
+                <input id="password" type="password" placeholder="Mật khẩu" class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white">
+                <input id="email" type="email" placeholder="Email (tuỳ chọn)" class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white">
+                <button onclick="register()" class="bg-yellow-400 text-black py-3 px-6 rounded-lg font-bold hover:bg-yellow-500 transition duration-300">Đăng Ký</button>
+            </div>
+            <p class="mt-4">Đã có tài khoản? <a href="login.html" class="text-yellow-400 hover:underline">Đăng nhập</a></p>
+        </div>
+    </section>
+
+    <script>
+        function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value;
+
+            if (!username || !password) {
+                alert('Vui lòng nhập tên đăng nhập và mật khẩu!');
+                return;
+            }
+
+            let accounts = JSON.parse(localStorage.getItem('accounts')) || [];
+            if (accounts.some(acc => acc.username === username)) {
+                alert('Tên đăng nhập đã tồn tại!');
+                return;
+            }
+
+            const newAccount = {
+                id: accounts.length + 1,
+                username: username,
+                password: password,
+                email: email || '',
+                diamonds: 0,
+                inventory: []
+            };
+
+            accounts.push(newAccount);
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+
+            alert('Đăng ký thành công! Vui lòng đăng nhập.');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

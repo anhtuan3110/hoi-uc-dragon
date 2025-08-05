@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập Admin - Hồi Ức Dragon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-80 p-4 fixed w-full top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-yellow-400">Hồi Ức Dragon - Admin</h1>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section class="min-h-screen flex items-center justify-center bg-gray-800">
+        <div class="container mx-auto text-center max-w-md">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-400">🔐 Đăng Nhập Admin</h2>
+            <div class="space-y-4">
+                <input id="admin-password" type="password" placeholder="Mật khẩu Admin" class="w-full p-3 bg-gray-700 border border-gray-600 rounded text-white mb-4">
+                <button onclick="adminLogin()" class="bg-yellow-400 text-black py-3 px-6 rounded-lg font-bold hover:bg-yellow-500 transition duration-300">Đăng Nhập</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const ADMIN_PASSWORD = '3110@@z'; // Thay bằng mật khẩu mạnh hơn trong thực tế
+
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            if (password === ADMIN_PASSWORD) {
+                window.location.href = 'dashboard.html';
+            } else {
+                alert('Mật khẩu Admin không đúng!');
+            }
+        }
+    </script>
+</body>
+</html>
